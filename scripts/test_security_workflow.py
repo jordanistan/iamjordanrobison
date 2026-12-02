@@ -13,6 +13,36 @@ DEPLOY_PAGES_SHA = "368f82528645a54fb793d4d04e342629a3f51346"
 ROOT = Path(__file__).resolve().parents[1]
 SECURITY_WORKFLOW = ROOT / ".github/workflows/review-security.yml"
 PAGES_WORKFLOW = ROOT / ".github/workflows/review-pages.yml"
+EXPECTED_SECURITY_WORKFLOW = f"""name: Domain studio security
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 1 * * 2'
+permissions:
+  contents: read
+concurrency:
+  group: professional-security-${{{{ github.ref }}}}
+  cancel-in-progress: true
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@{CHECKOUT_SHA} # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan repository history for secrets
+        uses: gitleaks/gitleaks-action@{GITLEAKS_SHA} # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{{{ secrets.GITHUB_TOKEN }}}}
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+"""
 EXPECTED_PAGES_WORKFLOW = f"""name: Secure site review and Pages
 on:
   pull_request:
@@ -127,6 +157,12 @@ class SecurityWorkflowTests(unittest.TestCase):
         self.assertEqual(
             PAGES_WORKFLOW.read_bytes(),
             EXPECTED_PAGES_WORKFLOW.encode("utf-8"),
+        )
+
+    def test_complete_security_workflow_contract_is_exact(self) -> None:
+        self.assertEqual(
+            SECURITY_WORKFLOW.read_bytes(),
+            EXPECTED_SECURITY_WORKFLOW.encode("utf-8"),
         )
 
 
