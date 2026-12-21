@@ -25,7 +25,7 @@ jobs:
       - name: Stage all domain previews from the reviewed source commit
         run: bash scripts/stage_domain_previews.sh _review/domain-previews
       - run: python3 scripts/check_review.py _review
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: _review
   deploy:
