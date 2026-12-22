@@ -70,7 +70,7 @@ jobs:
       - name: Stage all domain previews from the reviewed source commit
         run: bash scripts/stage_domain_previews.sh _review/domain-previews
       - run: python3 scripts/check_review.py _review
-      - uses: actions/upload-pages-artifact@{UPLOAD_PAGES_SHA} # v5
+      - uses: actions/upload-pages-artifact@{UPLOAD_PAGES_SHA} # v5.0.1
         with:
           path: _review
   deploy:
